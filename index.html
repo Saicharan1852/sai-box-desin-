@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrugated Box Designer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;padding:12px;background:#eef1f4;color:#222}
+h1{font-size:20px;margin:0 0 10px}
+.card{background:#fff;padding:12px;border-radius:8px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{font-size:12px;display:block;margin-bottom:3px;color:#555}
+input,select{width:100%;padding:9px;font-size:15px;border:1px solid #bbb;border-radius:5px}
+.res{font-size:14px;line-height:1.7}
+.btn{background:#0a7d4f;color:#fff;border:0;padding:13px 20px;font-size:16px;border-radius:6px;width:100%}
+svg{background:#fff;width:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>Corrugated Box Designer</h1>
+
+<div class="card">
+<div class="grid">
+ <div><label>Enter size as</label><select id="mode"><option value="ID">ID (inside)</option><option value="OD">OD (outside)</option></select></div>
+ <div><label>Length (mm)</label><input id="L" type="number" value="395"></div>
+ <div><label>Width (mm)</label><input id="W" type="number" value="290"></div>
+ <div><label>Height (mm)</label><input id="H" type="number" value="240"></div>
+ <div><label>Flute</label>
+  <select id="flute">
+   <option value="A">A flute</option>
+   <option value="B">B flute</option>
+   <option value="C" selected>C flute</option>
+   <option value="D">D flute</option>
+   <option value="E">E flute</option>
+   <option value="F">F flute</option>
+   <option value="AB">AB double wall</option>
+   <option value="BB">BB double wall</option>
+   <option value="BC">BC double wall</option>
+  </select></div>
+ <div><label>Board thickness (mm)</label><input id="T" type="number" step="0.1" value="4"></div>
+</div>
+</div>
+
+<div class="card">
+<div class="grid">
+ <div><label>Slot width (mm)</label><input id="S" type="number" step="0.5" value="7"></div>
+ <div><label>Gluing flap (mm)</label><input id="G" type="number" value="35"></div>
+ <div><label>Top flap</label><select id="topMode"><option value="auto">Auto (half width)</option><option value="manual">Manual</option></select></div>
+ <div><label>Top flap (mm)</label><input id="topV" type="number" value="145"></div>
+ <div><label>Bottom flap</label><select id="botMode"><option value="auto">Auto (half width)</option><option value="manual">Manual</option></select></div>
+ <div><label>Bottom flap (mm)</label><input id="botV" type="number" value="145"></div>
+</div>
+</div>
+
+<div class="card res" id="res"></div>
+<div class="card"><svg id="svg" viewBox="0 0 1000 620"></svg></div>
+<button class="btn" id="pdfBtn">Download PDF</button>
+
+<script>
+var THICK={A:5,B:3,C:4,D:6,E:1.5,F:1,AB:8,BB:6,BC:7};
+var $=function(i){return document.getElementById(i)};
+function r(x){return Math.round(x*10)/10}
+var M=null;
+
+function calc(){
+ var mode=$('mode').value;
+ var a=+$('L').value,b=+$('W').value,c=+$('H').value;
+ var t=+$('T').value,S=+$('S').value,G=+$('G').value;
+ var iL,iW,iH,oL,oW,oH;
+ if(mode==='ID'){iL=a;iW=b;iH=c;oL=a+2*t;oW=b+2*t;oH=c+2*t;}
+ else{oL=a;oW=b;oH=c;iL=a-2*t;iW=b-2*t;iH=c-2*t;}
+ var top=$('topMode').value==='auto'?iW/2:+$('topV').value;
+ var bot=$('botMode').value==='auto'?iW/2:+$('botV').value;
+ if($('topMode').value==='auto')$('topV').value=r(top);
+ if($('botMode').value==='auto')$('botV').value=r(bot);
+ M={iL:iL,iW:iW,iH:iH,oL:oL,oW:oW,oH:oH,t:t,S:S,G:G,top:top,bot:bot,BL:2*(iL+iW)+G,BW:iH+top+bot,flute:$('flute').value};
+}
+
+function show(){
+ calc();
+ $('res').innerHTML='<b>Flute:</b> '+M.flute+' &nbsp; <b>Thickness:</b> '+M.t+' mm<br><b>ID:</b> '+r(M.iL)+' x '+r(M.iW)+' x '+r(M.iH)+' mm<br><b>Blank size:</b> '+r(M.BL)+' x '+r(M.BW)+' mm';
+ $('svg').innerHTML=layout(1000,620,60);
+}
+
+function layout(VW,VH,pad){
+ var m=M,k=Math.min((VW-2*pad)/m.BL,(VH-2*pad-30)/m.BW);
+ var s='';
+ function X(v){return pad+v*k}
+ function Y(v){return pad+v*k}
+
+ // Glue flap with 15 deg taper
+ var taperOffset=Math.tan(15*Math.PI/180)*m.iH/2;
+ var points=[
+  [X(0),Y(m.top)],
+  [X(m.G),Y(m.top+taperOffset)],
+  [X(m.G),Y(m.top+m.iH-taperOffset)],
+  [X(0),Y(m.top+m.iH)]
+ ].map(p=>p.join(',')).join(' ');
+
+ s+='<polygon points="'+points+'" fill="none" stroke="#000000" stroke-width="2"/>';
+
+ var P=[[m.G,m.iL],[m.G+m.iL,m.iW],[m.G+m.iL+m.iW,m.iL],[m.G+2*m.iL+m.iW,m.iW]];
+ P.forEach(function(p,i){
+  var fw=Math.max(p[1]-m.S,1);
+  // Outer cutting lines (Black)
+  s+='<rect x="'+X(p[0])+'" y="'+Y(m.top)+'" width="'+p[1]*k+'" height="'+m.iH*k+'" fill="none" stroke="#000000" stroke-width="2"/>';
+  s+='<rect x="'+(X(p[0])+m.S*k/2)+'" y="'+Y(0)+'" width="'+fw*k+'" height="'+m.top*k+'" fill="none" stroke="#000000" stroke-width="2"/>';
+  s+='<rect x="'+(X(p[0])+m.S*k/2)+'" y="'+Y(m.top+m.iH)+'" width="'+fw*k+'" height="'+m.bot*k+'" fill="none" stroke="#000000" stroke-width="2"/>';
+  
+  // Inner creasing lines (Red) - horizontal folds
+  s+='<line x1="'+X(p[0])+'" y1="'+Y(m.top)+'" x2="'+X(p[0]+p[1])+'" y2="'+Y(m.top)+'" stroke="#FF0000" stroke-dasharray="5,5" stroke-width="1.5"/>';
+  s+='<line x1="'+X(p[0])+'" y1="'+Y(m.top+m.iH)+'" x2="'+X(p[0]+p[1])+'" y2="'+Y(m.top+m.iH)+'" stroke="#FF0000" stroke-dasharray="5,5" stroke-width="1.5"/>';
+ });
+
+ // Vertical fold lines (Red)
+ P.forEach(function(p,i){
+    if(i < P.length){
+        s+='<line x1="'+X(p[0]+p[1])+'" y1="'+Y(m.top)+'" x2="'+X(p[0]+p[1])+'" y2="'+Y(m.top+m.iH)+'" stroke="#FF0000" stroke-dasharray="5,5" stroke-width="1.5"/>';
+    }
+ });
+
+ return s;
+}
+
+function pdf(){
+ calc();
+ var d=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+ var m=M,pw=297,ph=210,pad=15;
+ var k=Math.min((pw-2*pad)/m.BL,(ph-2*pad-30)/m.BW);
+ var ox=pad,oy=pad+15;
+
+ // Draw Glue Flap (Black cut)
+ var taperOffset=Math.tan(15*Math.PI/180)*m.iH/2;
+ d.setDrawColor(0,0,0);
+ d.setFillColor(255,255,255);
+ d.polygon(
+    [ox,ox+m.G*k,ox+m.G*k,ox],
+    [oy+m.top*k, oy+(m.top+taperOffset)*k, oy+(m.top+m.iH-taperOffset)*k, oy+(m.top+m.iH)*k],
+    'S'
+ );
+
+ var P=[[m.G,m.iL],[m.G+m.iL,m.iW],[m.G+m.iL+m.iW,m.iL],[m.G+2*m.iL+m.iW,m.iW]];
+ d.setLineWidth(0.3);
+ P.forEach(function(p){
+  var fw=Math.max(p[1]-m.S,1);
+  // Outer cutting lines (Black)
+  d.setDrawColor(0,0,0);
+  d.rect(ox+p[0]*k,oy+m.top*k,p[1]*k,m.iH*k);
+  d.rect(ox+p[0]*k+m.S*k/2,oy,fw*k,m.top*k);
+  d.rect(ox+p[0]*k+m.S*k/2,oy+(m.top+m.iH)*k,fw*k,m.bot*k);
+
+  // Inner creasing lines (Red dashed)
+  d.setDrawColor(255,0,0);
+  d.setDashPattern([2, 2]);
+  d.line(ox+p[0]*k, oy+m.top*k, ox+(p[0]+p[1])*k, oy+m.top*k);
+  d.line(ox+p[0]*k, oy+(m.top+m.iH)*k, ox+(p[0]+p[1])*k, oy+(m.top+m.iH)*k);
+ });
+
+ d.save('box-design.pdf');
+}
+
+$('flute').addEventListener('change',function(){$('T').value=THICK[$('flute').value];show()});
+['mode','L','W','H','T','S','G','topMode','topV','botMode','botV'].forEach(function(i){
+ $(i).addEventListener('input',show);$(i).addEventListener('change',show)});
+$('pdfBtn').addEventListener('click',pdf);
+$('T').value=THICK[$('flute').value];
+show();
+</script>
+</body>
+</html>
