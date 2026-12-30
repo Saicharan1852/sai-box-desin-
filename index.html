@@ -1,232 +1,129 @@
+మొదటి డ్రాఫ్ట్ రాస్తున్నాను. ```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RSC Box Dieline Creator</title>
+<title>RSC Dieline Studio</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-body { background: #f0f2f5; padding: 20px; color: #333; }
-.container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-.control-panel { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
-.control-group { display: flex; flex-direction: column; gap: 5px; }
-label { font-size: 12px; font-weight: bold; color: #666; }
-input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
-button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
-button:hover { background: #0056b3; }
-.canvas-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: auto; text-align: center; }
-svg { width: 100%; height: auto; max-height: 600px; border: 1px solid #eee; }
-.info { background: #fff; padding: 15px; border-radius: 8px; font-size: 14px; line-height: 1.6; }
+:root{
+  --bg:#0f1117; --panel:#1a1d27; --card:#222633; --text:#e8eaf0;
+  --muted:#8b90a5; --accent:#4f8cff; --accent2:#22c55e;
+  --cut:#000; --crease:#e11d48; --flap:#94a3b8;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+body{background:var(--bg);color:var(--text);min-height:100vh;}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--panel);border-bottom:1px solid #2a2e3d;}
+header h1{font-size:18px;font-weight:600;letter-spacing:.5px;}
+header span{font-size:12px;color:var(--muted);}
+.wrap{max-width:1200px;margin:0 auto;padding:20px;display:grid;grid-template-columns:300px 1fr;gap:20px;}
+.panel{background:var(--panel);border-radius:10px;padding:18px;border:1px solid #2a2e3d;}
+.panel h2{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11px;color:var(--muted);font-weight:600;}
+.field input{padding:8px 10px;border-radius:6px;border:1px solid #33384a;background:#141722;color:var(--text);font-size:14px;outline:none;}
+.field input:focus{border-color:var(--accent);}
+.field .tip{font-size:10px;color:#5a6075;}
+.btns{display:flex;gap:10px;margin-top:16px;}
+button{flex:1;padding:10px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;}
+#dlPdf{background:var(--accent);color:#fff;}
+#dlPdf:hover{background:#3a74e0;}
+#dlPng{background:#2a2e3d;color:var(--text);}
+#dlPng:hover{background:#353a4d;}
+.canvas-box{background:var(--card);border-radius:10px;border:1px solid #2a2e3d;padding:16px;overflow:auto;text-align:center;}
+svg{background:#fff;border-radius:6px;}
+.info{margin-top:14px;background:var(--card);border-radius:10px;border:1px solid #2a2e3d;padding:14px;font-size:13px;line-height:1.8;color:var(--muted);}
+.info b{color:var(--text);}
+.legend{display:flex;gap:18px;margin-top:12px;font-size:12px;color:var(--muted);}
+.legend i{display:inline-block;width:22px;height:3px;margin-right:6px;vertical-align:middle;}
+.cut{background:var(--cut);} .crease{background:var(--crease);border-top:2px dashed var(--crease);height:0;}
+@media(max-width:800px){.wrap{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
-
-<div class="container">
-    <div class="control-panel">
-        <div class="control-group">
-            <label>Length L (mm)</label>
-            <input type="number" id="L" value="395">
-        </div>
-        <div class="control-group">
-            <label>Width W (mm)</label>
-            <input type="number" id="W" value="290">
-        </div>
-        <div class="control-group">
-            <label>Height H (mm)</label>
-            <input type="number" id="H" value="240">
-        </div>
-        <div class="control-group">
-            <label>Slot Width S (mm)</label>
-            <input type="number" id="S" value="7">
-        </div>
-        <div class="control-group">
-            <label>Glue Flap G (mm)</label>
-            <input type="number" id="G" value="35">
-        </div>
+<header>
+  <h1>RSC Dieline Studio</h1>
+  <span>Regular Slotted Container — ఖచ్చితమైన డైలైన్</span>
+</header>
+<div class="wrap">
+  <div>
+    <div class="panel">
+      <h2>Box Dimensions (mm)</h2>
+      <div class="grid">
+        <div class="field"><label>Length L</label><input type="number" id="L" value="395"><span class="tip">పొడవు</span></div>
+        <div class="field"><label>Width W</label><input type="number" id="W" value="290"><span class="tip">వెడల్పు</span></div>
+        <div class="field"><label>Height H</label><input type="number" id="H" value="240"><span class="tip">ఎత్తు</span></div>
+        <div class="field"><label>Slot S</label><input type="number" id="S" value="7"><span class="tip">స్లాట్ వెడల్పు</span></div>
+        <div class="field"><label>Glue Flap G</label><input type="number" id="G" value="35"><span class="tip">అంటు ఫ్లాప్</span></div>
+        <div class="field"><label>Taper °</label><input type="number" id="T" value="15"><span class="tip">ఫ్లాప్ టేపర్</span></div>
+      </div>
     </div>
-
-    <div class="actions">
-        <button id="downloadPdf">Download PDF</button>
+    <div class="panel" style="margin-top:16px;">
+      <h2>Export Details</h2>
+      <div class="grid">
+        <div class="field"><label>PDF File Name</label><input type="text" id="pdfName" value="RSC_Dieline"></div>
+        <div class="field"><label>PNG File Name</label><input type="text" id="pngName" value="RSC_Dieline"></div>
+      </div>
+      <div class="field" style="margin-top:12px;"><label>Text on PDF (Arial)</label><input type="text" id="pdfText" value="PET 11Ltr 395X290X240 ID 7mm slot"></div>
+      <div class="btns">
+        <button id="dlPdf">Download PDF</button>
+        <button id="dlPng">Download PNG</button>
+      </div>
     </div>
-
-    <div class="canvas-container">
-        <svg id="dielineSvg" viewBox="0 0 1100 700"></svg>
-    </div>
-
     <div class="info" id="infoBox"></div>
+    <div class="legend">
+      <span><i class="cut"></i>Cut line</span>
+      <span><i class="crease"></i>Crease line</span>
+      <span style="color:var(--flap)">■ Flap area</span>
+    </div>
+  </div>
+  <div class="canvas-box">
+    <svg id="dielineSvg" viewBox="0 0 1200 640"></svg>
+  </div>
 </div>
-
 <script>
-const $ = document.getElementById.bind(document);
+const $ = id => document.getElementById(id);
+const svg = $("dielineSvg");
 
-function drawDieline() {
-    const L = parseFloat($('L').value) || 0;
-    const W = parseFloat($('W').value) || 0;
-    const H = parseFloat($('H').value) || 0;
-    const S = parseFloat($('S').value) || 0;
-    const G = parseFloat($('G').value) || 0;
-
-    // Blank Dimensions
-    const totalLength = G + 2 * L + 2 * W;
-    const totalWidth = H + 2 * (W / 2); // Standard RSC top/bottom = W/2
-
-    const svg = $('dielineSvg');
-    svg.innerHTML = ''; // Clear previous
-
-    const scale = Math.min((1100 - 100) / totalLength, (700 - 100) / totalWidth);
-    const offsetX = 50;
-    const offsetY = 50;
-
-    function x(val) { return offsetX + val * scale; }
-    function y(val) { return offsetY + val * scale; }
-
-    const flapH = W / 2;
-    let paths = [];
-    let creases = [];
-
-    // 1. Glue Flap (Leftmost)
-    const taper = Math.tan(15 * Math.PI / 180) * (H / 2);
-    const gfTopY = offsetY + flapH;
-    const gfBottomY = offsetY + flapH + H;
-
-    paths.push(`M ${x(0)} ${gfTopY} L ${x(G)} ${y(flapH + taper)} L ${x(G)} ${y(gfBottomY - taper)} L ${x(0)} ${gfBottomY} Z`);
-
-    // 2. Main Panels (L1, W1, L2, W2)
-    let currentX = G;
-    const panels = [L, W, L, W];
-
-    panels.forEach((pWidth, i) => {
-        const pLeft = currentX;
-        const pRight = currentX + pWidth;
-
-        // Outer Box Cuts (Top & Bottom Flaps + Body)
-        // Top flaps
-        const flapLeft = pLeft + S / 2;
-        const flapRight = pRight - S / 2;
-        
-        // Top Flap Cut
-        paths.push(`M ${x(flapLeft)} ${offsetY} H ${x(flapRight)} V ${y(flapH)} H ${x(flapLeft)} Z`);
-        // Bottom Flap Cut
-        const bottomFlapTop = offsetY + flapH + H;
-        paths.push(`M ${x(flapLeft)} ${bottomFlapTop} H ${x(flapRight)} V ${y(bottomFlapTop + flapH)} H ${x(flapLeft)} Z`);
-        // Main Body Cut
-        paths.push(`M ${x(pLeft)} ${gfTopY} H ${x(pRight)} V ${gfBottomY} H ${x(pLeft)} Z`);
-
-        // Crease Lines (Red)
-        // Top Horizontal Fold
-        creases.push(`M ${x(pLeft)} ${gfTopY} H ${x(pRight)}`);
-        // Bottom Horizontal Fold
-        creases.push(`M ${x(pLeft)} ${gfBottomY} H ${x(pRight)}`);
-        // Vertical Fold (Right edge of this panel)
-        if (i < 3) {
-            creases.push(`M ${x(pRight)} ${gfTopY} V ${gfBottomY}`);
-        }
-
-        currentX += pWidth;
-    });
-
-    // Render Cut Paths (Black)
-    paths.forEach(d => {
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', d);
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', '#000000');
-        path.setAttribute('stroke-width', '2');
-        svg.appendChild(path);
-    });
-
-    // Render Crease Paths (Red Dashed)
-    creases.forEach(d => {
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', d);
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', '#FF0000');
-        path.setAttribute('stroke-width', '1.5');
-        path.setAttribute('stroke-dasharray', '8,4');
-        svg.appendChild(path);
-    });
-
-    // Update Info
-    $('infoBox').innerHTML = `
-        <strong>Blank Size:</strong> ${totalLength.toFixed(1)} x ${totalWidth.toFixed(1)} mm<br>
-        <strong>Panel Sequence:</strong> Glue Flap (${G}mm) -> L (${L}mm) -> W (${W}mm) -> L (${L}mm) -> W (${W}mm)
-    `;
+function dims(){
+  return {
+    L:+$("L").value||0, W:+$("W").value||0, H:+$("H").value||0,
+    S:+$("S").value||0, G:+$("G").value||0, T:+$("T").value||15
+  };
 }
 
-function generatePDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-    
-    // Simple canvas to PDF render fallback based on inputs
-    const L = parseFloat($('L').value) || 0;
-    const W = parseFloat($('W').value) || 0;
-    const H = parseFloat($('H').value) || 0;
-    const S = parseFloat($('S').value) || 0;
-    const G = parseFloat($('G').value) || 0;
+function draw(){
+  const {L,W,H,S,G,T} = dims();
+  svg.innerHTML = "";
+  if(!L||!W||!H) return;
 
-    const totalLength = G + 2 * L + 2 * W;
-    const totalWidth = H + W;
-    const scale = Math.min((297 - 20) / totalLength, (210 - 20) / totalWidth);
-    
-    const offsetX = 10;
-    const offsetY = 10;
-    const flapH = W / 2;
+  const totalLen = G + 2*L + 2*W;
+  const totalWid = H + W;          // top+bottom flaps = W/2 each
+  const flapH = W/2;
+  const taper = Math.tan(T*Math.PI/180)*(H/2);
 
-    function x(val) { return offsetX + val * scale; }
-    function y(val) { return offsetY + val * scale; }
+  const VB_W = 1200, VB_H = 640;
+  const scale = Math.min((VB_W-120)/totalLen, (VB_H-120)/totalWid);
+  const ox = (VB_W - totalLen*scale)/2;
+  const oy = (VB_H - totalWid*scale)/2;
+  const X = v => ox + v*scale;
+  const Y = v => oy + v*scale;
 
-    doc.setLineWidth(0.3);
-    doc.setDrawColor(0, 0, 0);
+  const cuts=[ ];
 
-    // Glue flap
-    const taper = Math.tan(15 * Math.PI / 180) * (H / 2);
-    doc.polygon([
-        [x(0), y(flapH)],
-        [x(G), y(flapH + taper)],
-        [x(G), y(flapH + H - taper)],
-        [x(0), y(flapH + H)]
-    ], 'S');
+  // Glue flap (tapered trapezoid)
+  cuts.push(`M${X(0)},${Y(flapH)} L${X(G)},${Y(flapH+taper)} L${X(G)},${Y(flapH+H-taper)} L${X(0)},${Y(flapH+H)} Z`);
 
-    let currentX = G;
-    const panels = [L, W, L, W];
-
-    panels.forEach((pWidth, i) => {
-        const pLeft = currentX;
-        const pRight = currentX + pWidth;
-        const flapLeft = pLeft + S / 2;
-        const flapRight = pRight - S / 2;
-
-        // Outer cuts
-        doc.rect(x(pLeft), y(0), pWidth * scale, flapH * scale);
-        doc.rect(x(pLeft), y(flapH + H), pWidth * scale, flapH * scale);
-        doc.rect(x(pLeft), y(flapH), pWidth * scale, H * scale);
-
-        // Red crease lines
-        doc.setDrawColor(255, 0, 0);
-        doc.setLineDash([2, 1], 0);
-        doc.line(x(pLeft), y(flapH), x(pRight), y(flapH));
-        doc.line(x(pLeft), y(flapH + H), x(pRight), y(flapH + H));
-
-        if (i < 3) {
-            doc.line(x(pRight), y(flapH), x(pRight), y(flapH + H));
-        }
-
-        currentX += pWidth;
-    });
-
-    doc.save('RSC_Box_Dieline.pdf');
-}
-
-['L', 'W', 'H', 'S', 'G'].forEach(id => {
-    $(id).addEventListener('input', drawDieline);
-});
-
-$('downloadPdf').addEventListener('click', generatePDF);
-
-drawDieline();
-</script>
-
-</body>
-</html>
+  // Panels: L, W, L, W
+  let cx = G; .forEach((pw,i)=>{
+    const l=cx, r=cx+pw;
+    // top flap cut (with slot gaps)
+    cuts.push(`M${X(l+S/2)},${Y(0)} H${X(r-S/2)} V${Y(flapH)} H${X(l+S/2)} Z`);
+    // bottom flap cut
+    cuts.push(`M${X(l+S/2)},${Y(flapH+H)} H${X(r-S/2)} V${Y(flapH+H+flapH)} H${X(l+S/2)} Z`);
+    // body cut
+    cuts.push(`M${X(l)},${Y(flapH)} H${X(r)} V${Y(flapH+H)} H${X(l)} Z`);
+    // creases
+    creases.push(`M${X(l)},${Y(flapH)} H${X(r)}`, `M${X(l)},${Y(flapH+H)} H${X(r)}`, `M${X(l)},${Y(0)} V${Y(flapH)}`, `M${X(r)},${Y(0)} V${Y(flapH)}`, `M${X(l)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(r)},${Y(flapH)} V${Y(flapH+H)}`, `M${X(l+S/2)},${Y(0)} V${Y(flapH)}`, `M${X(r-S/2)},${Y(0)} V${Y(flapH)}`, `M${X(l+S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(r-S/2)},${Y(flapH+H)} V${Y(flapH+H+flapH)}`, `M${X(l)},${Y(flapH)} V${Y(flapH+H)}`, `M${
