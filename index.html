@@ -2,225 +2,231 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pro Corrugated Box Designer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RSC Box Dieline Creator</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-*{box-sizing:border-box}
-body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;margin:0;padding:20px;background:#f4f7f6;color:#333}
-h1{font-size:24px;color:#2c3e50;text-align:center;margin-bottom:20px}
-.container{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px}
-.panel{flex:1 1 350px;background:#fff;padding:20px;border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,0.1)}
-.preview-panel{flex:2 1 500px;display:flex;flex-direction:column;gap:20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-label{font-size:13px;font-weight:600;color:#555;display:block;margin-bottom:5px}
-input,select{width:100%;padding:12px;font-size:14px;border:1px solid #ddd;border-radius:6px;background-color:#f9f9f9}
-input:focus,select:focus{outline:none;border-color:#3498db;background-color:#fff}
-.btn-group{margin-top:20px;display:flex;gap:10px}
-.btn{flex:1;padding:15px;background:#2c3e50;color:#fff;border:none;border-radius:6px;font-size:16px;font-weight:600;cursor:pointer;transition:background 0.3s}
-.btn:hover{background:#34495e}
-.btn-download{background:#27ae60}
-.btn-download:hover{background:#2ecc71}
-.res-box{background:#ecf0f1;padding:15px;border-radius:8px;font-size:14px;line-height:1.6;border-left:4px solid #3498db}
-svg{background:#fff;width:100%;height:auto;border-radius:8px;border:1px solid #ddd}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+body { background: #f0f2f5; padding: 20px; color: #333; }
+.container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.control-panel { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; }
+.control-group { display: flex; flex-direction: column; gap: 5px; }
+label { font-size: 12px; font-weight: bold; color: #666; }
+input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+button:hover { background: #0056b3; }
+.canvas-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: auto; text-align: center; }
+svg { width: 100%; height: auto; max-height: 600px; border: 1px solid #eee; }
+.info { background: #fff; padding: 15px; border-radius: 8px; font-size: 14px; line-height: 1.6; }
 </style>
 </head>
 <body>
 
-<h1>Corrugated Box Designer</h1>
-
 <div class="container">
-    <div class="panel">
-        <h2>Dimensions</h2>
-        <div class="grid">
-            <div><label>Mode</label>
-                <select id="mode">
-                    <option value="ID">ID (Inside)</option>
-                    <option value="OD">OD (Outside)</option>
-                </select>
-            </div>
-            <div><label>Flute</label>
-                <select id="flute">
-                    <option value="A">A Flute</option>
-                    <option value="B">B Flute</option>
-                    <option value="C" selected>C Flute</option>
-                </select>
-            </div>
-            <div><label>Length L (mm)</label><input id="L" type="number" value="395"></div>
-            <div><label>Width W (mm)</label><input id="W" type="number" value="290"></div>
-            <div><label>Height H (mm)</label><input id="H" type="number" value="240"></div>
-            <div><label>Thickness T (mm)</label><input id="T" type="number" step="0.1" value="4"></div>
-            <div><label>Slot Width S (mm)</label><input id="S" type="number" step="0.5" value="7"></div>
-            <div><label>Glue Flap G (mm)</label><input id="G" type="number" value="35"></div>
+    <div class="control-panel">
+        <div class="control-group">
+            <label>Length L (mm)</label>
+            <input type="number" id="L" value="395">
         </div>
-        <div class="btn-group">
-            <button class="btn btn-download" id="pdfBtn">Download PDF</button>
+        <div class="control-group">
+            <label>Width W (mm)</label>
+            <input type="number" id="W" value="290">
+        </div>
+        <div class="control-group">
+            <label>Height H (mm)</label>
+            <input type="number" id="H" value="240">
+        </div>
+        <div class="control-group">
+            <label>Slot Width S (mm)</label>
+            <input type="number" id="S" value="7">
+        </div>
+        <div class="control-group">
+            <label>Glue Flap G (mm)</label>
+            <input type="number" id="G" value="35">
         </div>
     </div>
 
-    <div class="preview-panel">
-        <div class="panel res-box" id="res"></div>
-        <div class="panel">
-            <svg id="svg" viewBox="0 0 1000 650"></svg>
-        </div>
+    <div class="actions">
+        <button id="downloadPdf">Download PDF</button>
     </div>
+
+    <div class="canvas-container">
+        <svg id="dielineSvg" viewBox="0 0 1100 700"></svg>
+    </div>
+
+    <div class="info" id="infoBox"></div>
 </div>
 
 <script>
-const THICK = {A:5, B:3, C:4};
 const $ = document.getElementById.bind(document);
 
-function r(x) { return Math.round(x*10)/10; }
-
-let M = null;
-
-function calc() {
-    const mode = $('mode').value;
-    const a = parseFloat($('L').value) || 0;
-    const b = parseFloat($('W').value) || 0;
-    const c = parseFloat($('H').value) || 0;
-    const t = parseFloat($('T').value) || 0;
+function drawDieline() {
+    const L = parseFloat($('L').value) || 0;
+    const W = parseFloat($('W').value) || 0;
+    const H = parseFloat($('H').value) || 0;
     const S = parseFloat($('S').value) || 0;
     const G = parseFloat($('G').value) || 0;
 
-    let iL, iW, iH, oL, oW, oH;
-    if (mode === 'ID') {
-        iL = a; iW = b; iH = c;
-        oL = a + 2*t; oW = b + 2*t; oH = c + 2*t;
-    } else {
-        oL = a; oW = b; oH = c;
-        iL = a - 2*t; iW = b - 2*t; iH = c - 2*t;
-    }
+    // Blank Dimensions
+    const totalLength = G + 2 * L + 2 * W;
+    const totalWidth = H + 2 * (W / 2); // Standard RSC top/bottom = W/2
 
-    const top = iW/2;
-    const bot = iW/2;
+    const svg = $('dielineSvg');
+    svg.innerHTML = ''; // Clear previous
 
-    M = {
-        iL, iW, iH, oL, oW, oH, t, S, G, top, bot,
-        BL: 2*(iL + iW) + G,
-        BW: iH + top + bot,
-        flute: $('flute').value
-    };
-}
+    const scale = Math.min((1100 - 100) / totalLength, (700 - 100) / totalWidth);
+    const offsetX = 50;
+    const offsetY = 50;
 
-function show() {
-    calc();
-    $('res').innerHTML = `
-        <strong>Flute:</strong> ${M.flute} (Thickness: ${M.t}mm)<br>
-        <strong>ID:</strong> ${r(M.iL)} x ${r(M.iW)} x ${r(M.iH)} mm<br>
-        <strong>OD:</strong> ${r(M.oL)} x ${r(M.oW)} x ${r(M.oH)} mm<br>
-        <strong>Blank Sheet Size:</strong> ${r(M.BL)} x ${r(M.BW)} mm
-    `;
-    draw();
-}
+    function x(val) { return offsetX + val * scale; }
+    function y(val) { return offsetY + val * scale; }
 
-function draw() {
-    const svg = $('svg');
-    const VW = 1000, VH = 650, pad = 60;
-    const k = Math.min((VW - 2*pad)/M.BL, (VH - 2*pad)/M.BW);
-    
-    let s = '';
-    function X(v) { return pad + v*k; }
-    function Y(v) { return pad + v*k; }
+    const flapH = W / 2;
+    let paths = [];
+    let creases = [];
 
-    const taperOffset = Math.tan(15 * Math.PI / 180) * M.iH / 2;
+    // 1. Glue Flap (Leftmost)
+    const taper = Math.tan(15 * Math.PI / 180) * (H / 2);
+    const gfTopY = offsetY + flapH;
+    const gfBottomY = offsetY + flapH + H;
 
-    // Glue Flap (Cut Black)
-    const gfPoints = [
-        `${X(0)},${Y(M.top)}`,
-        `${X(M.G)},${Y(M.top + taperOffset)}`,
-        `${X(M.G)},${Y(M.top + M.iH - taperOffset)}`,
-        `${X(0)},${Y(M.top + M.iH)}`
-    ].join(' ');
-    s += `<polygon points="${gfPoints}" fill="none" stroke="#000" stroke-width="3"/>`;
+    paths.push(`M ${x(0)} ${gfTopY} L ${x(G)} ${y(flapH + taper)} L ${x(G)} ${y(gfBottomY - taper)} L ${x(0)} ${gfBottomY} Z`);
 
-    const P = [[M.G, M.iL], [M.G + M.iL, M.iW], [M.G + M.iL + M.iW, M.iL], [M.G + 2*M.iL + M.iW, M.iW]];
+    // 2. Main Panels (L1, W1, L2, W2)
+    let currentX = G;
+    const panels = [L, W, L, W];
 
-    P.forEach(function(p, i) {
-        const fw = Math.max(p[1] - M.S, 1);
+    panels.forEach((pWidth, i) => {
+        const pLeft = currentX;
+        const pRight = currentX + pWidth;
+
+        // Outer Box Cuts (Top & Bottom Flaps + Body)
+        // Top flaps
+        const flapLeft = pLeft + S / 2;
+        const flapRight = pRight - S / 2;
         
-        // Outer cutting lines (Black)
-        s += `<rect x="${X(p[0])}" y="${Y(M.top)}" width="${p[1]*k}" height="${M.iH*k}" fill="none" stroke="#000" stroke-width="3"/>`;
-        s += `<rect x="${X(p[0]) + M.S*k/2}" y="${Y(0)}" width="${fw*k}" height="${M.top*k}" fill="none" stroke="#000" stroke-width="3"/>`;
-        s += `<rect x="${X(p[0]) + M.S*k/2}" y="${Y(M.top + M.iH)}" width="${fw*k}" height="${M.bot*k}" fill="none" stroke="#000" stroke-width="3"/>`;
-
-        // Inner creasing lines (Red Dashed)
-        s += `<line x1="${X(p[0])}" y1="${Y(M.top)}" x2="${X(p[0] + p[1])}" y2="${Y(M.top)}" stroke="#E74C3C" stroke-dasharray="8,6" stroke-width="2"/>`;
-        s += `<line x1="${X(p[0])}" y1="${Y(M.top + M.iH)}" x2="${X(p[0] + p[1])}" y2="${Y(M.top + M.iH)}" stroke="#E74C3C" stroke-dasharray="8,6" stroke-width="2"/>`;
-    });
-
-    // Vertical fold lines (Red Dashed)
-    P.forEach(function(p, i) {
-        if (i < P.length) {
-            s += `<line x1="${X(p[0] + p[1])}" y1="${Y(M.top)}" x2="${X(p[0] + p[1])}" y2="${Y(M.top + M.iH)}" stroke="#E74C3C" stroke-dasharray="8,6" stroke-width="2"/>`;
-        }
-    });
-
-    svg.innerHTML = s;
-}
-
-function pdf() {
-    calc();
-    const d = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-    const pw = 297, ph = 210, pad = 15;
-    const k = Math.min((pw - 2*pad)/M.BL, (ph - 2*pad)/M.BW);
-    const ox = pad, oy = pad + 10;
-
-    const taperOffset = Math.tan(15 * Math.PI / 180) * M.iH / 2;
-
-    d.setDrawColor(0, 0, 0);
-    d.setLineWidth(0.4);
-    
-    // Glue Flap
-    d.polygon([
-        ox, ox + M.G*k, ox + M.G*k, ox
-    ], [
-        oy + M.top*k, oy + (M.top + taperOffset)*k, oy + (M.top + M.iH - taperOffset)*k, oy + (M.top + M.iH)*k
-    ], 'S');
-
-    const P = [[M.G, M.iL], [M.G + M.iL, M.iW], [M.G + M.iL + M.iW, M.iL], [M.G + 2*M.iL + M.iW, M.iW]];
-
-    P.forEach(function(p) {
-        const fw = Math.max(p[1] - M.S, 1);
-        d.rect(ox + p[0]*k, oy + M.top*k, p[1]*k, M.iH*k);
-        d.rect(ox + p[0]*k + M.S*k/2, oy, fw*k, M.top*k);
-        d.rect(ox + p[0]*k + M.S*k/2, oy + (M.top + M.iH)*k, fw*k, M.bot*k);
+        // Top Flap Cut
+        paths.push(`M ${x(flapLeft)} ${offsetY} H ${x(flapRight)} V ${y(flapH)} H ${x(flapLeft)} Z`);
+        // Bottom Flap Cut
+        const bottomFlapTop = offsetY + flapH + H;
+        paths.push(`M ${x(flapLeft)} ${bottomFlapTop} H ${x(flapRight)} V ${y(bottomFlapTop + flapH)} H ${x(flapLeft)} Z`);
+        // Main Body Cut
+        paths.push(`M ${x(pLeft)} ${gfTopY} H ${x(pRight)} V ${gfBottomY} H ${x(pLeft)} Z`);
 
         // Crease Lines (Red)
-        d.setDrawColor(231, 76, 60);
-        d.setDashPattern([1.5, 1.5]);
-        d.line(ox + p[0]*k, oy + M.top*k, ox + (p[0] + p[1])*k, oy + M.top*k);
-        d.line(ox + p[0]*k, oy + (M.top + M.iH)*k, ox + (p[0] + p[1])*k, oy + (M.top + M.iH)*k);
-    });
-
-    d.setDrawColor(0, 0, 0);
-    d.setDashPattern([]);
-
-    P.forEach(function(p, i) {
-        if (i < P.length) {
-            d.setDashPattern([1.5, 1.5]);
-            d.line(ox + (p[0] + p[1])*k, oy + M.top*k, ox + (p[0] + p[1])*k, oy + (M.top + M.iH)*k);
-            d.setDashPattern([]);
+        // Top Horizontal Fold
+        creases.push(`M ${x(pLeft)} ${gfTopY} H ${x(pRight)}`);
+        // Bottom Horizontal Fold
+        creases.push(`M ${x(pLeft)} ${gfBottomY} H ${x(pRight)}`);
+        // Vertical Fold (Right edge of this panel)
+        if (i < 3) {
+            creases.push(`M ${x(pRight)} ${gfTopY} V ${gfBottomY}`);
         }
+
+        currentX += pWidth;
     });
 
-    d.save(`box-design-${M.flute}-${r(M.iL)}x${r(M.iW)}x${r(M.iH)}.pdf`);
+    // Render Cut Paths (Black)
+    paths.forEach(d => {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#000000');
+        path.setAttribute('stroke-width', '2');
+        svg.appendChild(path);
+    });
+
+    // Render Crease Paths (Red Dashed)
+    creases.forEach(d => {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#FF0000');
+        path.setAttribute('stroke-width', '1.5');
+        path.setAttribute('stroke-dasharray', '8,4');
+        svg.appendChild(path);
+    });
+
+    // Update Info
+    $('infoBox').innerHTML = `
+        <strong>Blank Size:</strong> ${totalLength.toFixed(1)} x ${totalWidth.toFixed(1)} mm<br>
+        <strong>Panel Sequence:</strong> Glue Flap (${G}mm) -> L (${L}mm) -> W (${W}mm) -> L (${L}mm) -> W (${W}mm)
+    `;
 }
 
-$('flute').addEventListener('change', function() {
-    $('T').value = THICK[$('flute').value];
-    show();
+function generatePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    
+    // Simple canvas to PDF render fallback based on inputs
+    const L = parseFloat($('L').value) || 0;
+    const W = parseFloat($('W').value) || 0;
+    const H = parseFloat($('H').value) || 0;
+    const S = parseFloat($('S').value) || 0;
+    const G = parseFloat($('G').value) || 0;
+
+    const totalLength = G + 2 * L + 2 * W;
+    const totalWidth = H + W;
+    const scale = Math.min((297 - 20) / totalLength, (210 - 20) / totalWidth);
+    
+    const offsetX = 10;
+    const offsetY = 10;
+    const flapH = W / 2;
+
+    function x(val) { return offsetX + val * scale; }
+    function y(val) { return offsetY + val * scale; }
+
+    doc.setLineWidth(0.3);
+    doc.setDrawColor(0, 0, 0);
+
+    // Glue flap
+    const taper = Math.tan(15 * Math.PI / 180) * (H / 2);
+    doc.polygon([
+        [x(0), y(flapH)],
+        [x(G), y(flapH + taper)],
+        [x(G), y(flapH + H - taper)],
+        [x(0), y(flapH + H)]
+    ], 'S');
+
+    let currentX = G;
+    const panels = [L, W, L, W];
+
+    panels.forEach((pWidth, i) => {
+        const pLeft = currentX;
+        const pRight = currentX + pWidth;
+        const flapLeft = pLeft + S / 2;
+        const flapRight = pRight - S / 2;
+
+        // Outer cuts
+        doc.rect(x(pLeft), y(0), pWidth * scale, flapH * scale);
+        doc.rect(x(pLeft), y(flapH + H), pWidth * scale, flapH * scale);
+        doc.rect(x(pLeft), y(flapH), pWidth * scale, H * scale);
+
+        // Red crease lines
+        doc.setDrawColor(255, 0, 0);
+        doc.setLineDash([2, 1], 0);
+        doc.line(x(pLeft), y(flapH), x(pRight), y(flapH));
+        doc.line(x(pLeft), y(flapH + H), x(pRight), y(flapH + H));
+
+        if (i < 3) {
+            doc.line(x(pRight), y(flapH), x(pRight), y(flapH + H));
+        }
+
+        currentX += pWidth;
+    });
+
+    doc.save('RSC_Box_Dieline.pdf');
+}
+
+['L', 'W', 'H', 'S', 'G'].forEach(id => {
+    $(id).addEventListener('input', drawDieline);
 });
 
-['mode', 'L', 'W', 'H', 'T', 'S', 'G'].forEach(function(i) {
-    $(i).addEventListener('input', show);
-    $(i).addEventListener('change', show);
-});
+$('downloadPdf').addEventListener('click', generatePDF);
 
-$('pdfBtn').addEventListener('click', pdf);
-
-$('T').value = THICK[$('flute').value];
-show();
+drawDieline();
 </script>
+
 </body>
 </html>
